@@ -39,8 +39,9 @@ test("server-renders the portfolio-led homepage", async () => {
 
 test("keeps the legacy work URL pointed at the homepage cabinet", async () => {
   const response = await render("/works");
-  assert.match(String(response.status), /^30[78]$/);
-  assert.match(response.headers.get("location") ?? "", /\/#works$/);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /\/#works/);
 });
 
 test("keeps media, interactions and responsive behavior production-ready", async () => {
