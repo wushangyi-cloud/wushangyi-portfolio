@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+type Category = "ALL" | "AI NARRATIVE" | "AI COMMERCIAL" | "LIVE ACTION";
+
 type Work = {
   slug: string;
   title: string;
   english: string;
-  category: "AIGC" | "LIVE ACTION" | "COMMERCIAL" | "SERIES";
+  category: Exclude<Category, "ALL">;
   discipline: string;
   format: string;
   poster: string;
@@ -16,142 +18,137 @@ type Work = {
 
 const works: Work[] = [
   {
-    slug: "test-commercial",
-    title: "测试广告",
-    english: "A Study in Reflection",
-    category: "COMMERCIAL",
-    discipline: "AIGC Commercial",
-    format: "16:9 · 00:33",
-    poster: "/images/posters/test-commercial.jpg",
-    video: "/media/test-commercial.mp4",
-    note: "以克制的光影、材质和镜面关系，测试 AIGC 在美妆商业影像中的精度与氛围控制。",
-  },
-  {
     slug: "shan-ying",
     title: "山鹰",
     english: "The Eagle",
-    category: "AIGC",
-    discipline: "AIGC Narrative Film",
+    category: "AI NARRATIVE",
+    discipline: "AIGC 叙事短片",
     format: "16:9 · 03:05",
     poster: "/images/posters/shan-ying.jpg",
-    note: "从东方空间、人物调度到长叙事连续性，探索生成式影像在剧情表达中的稳定度。",
-  },
-  {
-    slug: "test-film",
-    title: "测试短片",
-    english: "Above the Clouds",
-    category: "AIGC",
-    discipline: "Experimental Film",
-    format: "16:9 · 01:20",
-    poster: "/images/posters/test-film.jpg",
-    note: "以未来交通体为线索的视觉实验，关注概念设计、镜头节奏与世界观的一致性。",
+    note: "AIGC 叙事短片，尝试较长时长中的人物关系、场景连续性与动作衔接。",
   },
   {
     slug: "evil-woman",
     title: "恶女",
     english: "The Public Eye",
-    category: "SERIES",
-    discipline: "AI Series",
+    category: "AI NARRATIVE",
+    discipline: "AIGC 短剧",
     format: "16:9 · 01:28",
     poster: "/images/posters/evil-woman.jpg",
-    note: "写实人物、群体场面与情绪戏的综合测试，服务于可持续生产的 AIGC 短剧流程。",
+    note: "写实向 AIGC 短剧片段，包含人物表演、群体场面与连续镜头测试。",
   },
   {
     slug: "chosen-one",
     title: "The Chosen One",
     english: "Episode 01",
-    category: "SERIES",
-    discipline: "Vertical AI Series",
+    category: "AI NARRATIVE",
+    discipline: "海外竖屏 AIGC 剧集",
     format: "9:16 · 02:11",
     poster: "/images/posters/chosen-one.jpg",
-    note: "面向海外竖屏内容语境的类型化叙事尝试，在有限时长中建立人物与冲突。",
+    note: "面向海外竖屏内容的类型短剧，围绕人物、冲突与世界观进行视觉开发。",
+  },
+  {
+    slug: "chuunibyou",
+    title: "中二病",
+    english: "Chuunibyou",
+    category: "AI NARRATIVE",
+    discipline: "动画向 AIGC 剧集",
+    format: "16:9 · 01:59",
+    poster: "/images/posters/chuunibyou.jpg",
+    note: "动画向 AIGC 剧集测试，涉及多角色、风格统一与轻喜剧节奏。",
+  },
+  {
+    slug: "test-commercial",
+    title: "测试广告",
+    english: "A Study in Reflection",
+    category: "AI COMMERCIAL",
+    discipline: "AIGC 美妆广告",
+    format: "16:9 · 00:33",
+    poster: "/images/posters/test-commercial.jpg",
+    video: "/media/test-commercial.mp4",
+    note: "AIGC 美妆测试广告，围绕镜面空间、材质与人物动作完成影像实验。",
+  },
+  {
+    slug: "test-film",
+    title: "测试短片",
+    english: "Above the Clouds",
+    category: "AI COMMERCIAL",
+    discipline: "AIGC 概念短片",
+    format: "16:9 · 01:20",
+    poster: "/images/posters/test-film.jpg",
+    note: "以未来交通体为主题的概念短片，主要测试造型、空间与镜头连续性。",
+  },
+  {
+    slug: "smile-red",
+    title: "半个微笑（红）",
+    english: "Half a Smile",
+    category: "AI COMMERCIAL",
+    discipline: "AIGC 信息流广告",
+    format: "9:16 · 00:24",
+    poster: "/images/posters/smile-red.jpg",
+    note: "移动端信息流短片，以人物、情绪与产品信息为主要内容。",
+  },
+  {
+    slug: "kevlar",
+    title: "凯芙拉",
+    english: "Kevlar",
+    category: "AI COMMERCIAL",
+    discipline: "AIGC 产品短片",
+    format: "9:16 · 00:26",
+    poster: "/images/posters/kevlar.jpg",
+    note: "移动端产品视觉短片，围绕材质、结构与功能感受展开。",
   },
   {
     slug: "stranger",
     title: "陌生人Ⅰ",
     english: "Stranger I",
     category: "LIVE ACTION",
-    discipline: "Short Film",
+    discipline: "实拍微电影",
     format: "16:9 · 17:57",
     poster: "/images/posters/stranger.jpg",
-    note: "实拍微电影作品。以人物关系和场面调度为核心，呈现传统影视训练带来的叙事底座。",
-  },
-  {
-    slug: "smile-red",
-    title: "半个微笑（红）",
-    english: "Half a Smile",
-    category: "COMMERCIAL",
-    discipline: "Social Commercial",
-    format: "9:16 · 00:24",
-    poster: "/images/posters/smile-red.jpg",
-    note: "针对移动端的信息流影像，在短时间内完成情绪、人物与产品记忆点的建立。",
+    note: "实拍微电影项目，包含人物关系、场面调度与自然环境中的影像表达。",
   },
   {
     slug: "gh10",
     title: "GH10 耳机",
     english: "Product in Black",
     category: "LIVE ACTION",
-    discipline: "Product Film",
+    discipline: "实拍 3C 产品片",
     format: "16:9 · 00:16",
     poster: "/images/posters/gh10.jpg",
     video: "/media/gh10.mp4",
-    note: "以结构、轮廓和材质细节为核心的 3C 产品短片，强调商业信息的清晰与节奏。",
+    note: "3C 产品短片，以结构、轮廓与材质细节为主要拍摄内容。",
   },
   {
     slug: "birdnest",
     title: "一片爱鲜炖燕窝",
     english: "A Piece of Care",
     category: "LIVE ACTION",
-    discipline: "Brand Impression Film",
+    discipline: "实拍产品印象片",
     format: "16:9 · 01:50",
     poster: "/images/posters/birdnest.jpg",
     video: "/media/birdnest.mp4",
-    note: "实拍产品印象短片，以明亮、柔和的生活场景传达产品与人物之间的情感连接。",
-  },
-  {
-    slug: "chuunibyou",
-    title: "中二病",
-    english: "Chuunibyou",
-    category: "SERIES",
-    discipline: "Animated AI Series",
-    format: "16:9 · 01:59",
-    poster: "/images/posters/chuunibyou.jpg",
-    note: "面向动画化审美的 AIGC 剧集尝试，覆盖多角色、风格稳定与轻喜剧节奏。",
-  },
-  {
-    slug: "kevlar",
-    title: "凯芙拉",
-    english: "Kevlar",
-    category: "COMMERCIAL",
-    discipline: "Vertical Product Film",
-    format: "9:16 · 00:26",
-    poster: "/images/posters/kevlar.jpg",
-    note: "面向移动端的产品视觉演绎，以紧凑节奏传达质感和功能想象。",
+    note: "产品印象短片，以明亮的生活场景呈现人物与产品。",
   },
 ];
 
-const categories = ["ALL", "AIGC", "SERIES", "COMMERCIAL", "LIVE ACTION"] as const;
-
-const featuredWorks = [
-  works[0],
-  works[4],
-  works[2],
-  works[3],
-  works[5],
-  works[7],
+const categories: Array<{ id: Category; label: string; description: string }> = [
+  { id: "ALL", label: "全部", description: "当前收录 11 个项目，按制作方式与内容类型整理。" },
+  { id: "AI NARRATIVE", label: "AIGC 叙事与剧集", description: "短片、竖屏剧集与动画向内容。" },
+  { id: "AI COMMERCIAL", label: "AIGC 商业与实验", description: "广告、产品、信息流与概念影像。" },
+  { id: "LIVE ACTION", label: "实拍项目", description: "微电影、产品片与商业影像。" },
 ];
 
 export default function Home() {
-  const [activeCategory, setActiveCategory] = useState<(typeof categories)[number]>("ALL");
+  const [activeCategory, setActiveCategory] = useState<Category>("ALL");
   const [activeWork, setActiveWork] = useState<Work | null>(null);
 
   const visibleWorks = useMemo(
-    () =>
-      activeCategory === "ALL"
-        ? works
-        : works.filter((work) => work.category === activeCategory),
+    () => activeCategory === "ALL" ? works : works.filter((work) => work.category === activeCategory),
     [activeCategory],
   );
+
+  const currentCategory = categories.find((category) => category.id === activeCategory) ?? categories[0];
 
   useEffect(() => {
     if (!activeWork) return;
@@ -168,9 +165,7 @@ export default function Home() {
 
   return (
     <main>
-      <a className="skip-link" href="#selected-works">
-        跳到作品
-      </a>
+      <a className="skip-link" href="#works">跳到作品</a>
 
       <header className="site-header">
         <a className="brand" href="#top" aria-label="返回首页">
@@ -178,8 +173,9 @@ export default function Home() {
           <small>DIRECTOR / 2014—NOW</small>
         </a>
         <nav aria-label="主导航">
-          <a href="#selected-works">作品</a>
-          <a href="#profile">关于</a>
+          <a href="#works">作品</a>
+          <a href="#profile">介绍</a>
+          <a href="#capabilities">工作范围</a>
           <a href="#experience">经历</a>
           <a href="#contact">联系</a>
         </nav>
@@ -200,191 +196,132 @@ export default function Home() {
         <div className="hero-wash" />
         <div className="hero-topline">
           <span>AIGC DIRECTOR · SHENZHEN</span>
-          <span>AVAILABLE FOR COLLABORATION</span>
+          <span>FILM / COMMERCIAL / GENERATIVE MEDIA</span>
         </div>
         <div className="hero-copy">
-          <p className="kicker">MOVING IMAGE / GENERATIVE STORYTELLING</p>
-          <h1 id="hero-title">
-            吴尚峄<span>WU SHANGYI</span>
-          </h1>
-          <p className="hero-statement">
-            用技术扩展影像的边界，<br />
-            但始终以叙事为核心。
-          </p>
-          <button className="reel-button" onClick={() => setActiveWork(works[0])}>
-            <span>播放片段</span>
-            <i aria-hidden="true">↗</i>
-          </button>
+          <p className="kicker">DIRECTOR · FILMMAKER · AIGC</p>
+          <h1 id="hero-title">吴尚峄<span>WU SHANGYI</span></h1>
+          <p className="hero-role">导演 / 摄影 / 剪辑 / 调色 / AIGC</p>
+          <p className="hero-intro">2014 年进入影像行业，现居深圳。参与商业影像、叙事内容与生成式影像制作。</p>
+          <a className="hero-action" href="#works">查看作品 <span>↓</span></a>
         </div>
         <div className="hero-foot">
-          <span>SCROLL TO EXPLORE</span>
+          <span>PORTFOLIO / 2026</span>
           <span className="hero-line" />
-          <span>FILMMAKING × AIGC</span>
+          <span>SELECTED WORKS</span>
         </div>
       </section>
 
       <section className="profile section-shell" id="profile">
-        <div className="section-index">
-          <span>01</span>
-          <p>PROFILE</p>
-        </div>
-        <div className="profile-lead">
-          <p>
-            在影像制作行业穿行十年，
-            <em>从现场、后期到导演与团队管理，</em>
-            现在把完整的传统制作经验带入 AIGC。
-          </p>
-        </div>
-        <div className="profile-grid">
-          <figure className="portrait-wrap">
-            <img src="/images/profile.jpg" alt="吴尚峄肖像" />
-            <figcaption>
-              <span>DIRECTOR / PARTNER</span>
-              <span>BASED IN SHENZHEN</span>
-            </figcaption>
-          </figure>
-          <div className="profile-detail">
-            <p>
-              擅长从创意策划、拍摄执行到剪辑、调色与交付的全流程把控。自 2023 年起系统研究并应用生成式技术，
-              将 Stable Diffusion、ComfyUI、LoRA、AI 视频与自然语言模型纳入真实生产流程。
-            </p>
-            <p>
-              关注的不只是“生成一张好看的画面”，而是如何让技术稳定地服务人物、叙事、商业目标与团队协作。
-            </p>
-            <div className="skill-chips" aria-label="核心能力">
-              <span>创意策划</span>
-              <span>导演执行</span>
-              <span>AIGC 工作流</span>
-              <span>后期统筹</span>
-              <span>团队建设</span>
-            </div>
+        <div className="section-index"><span>01</span><p>PROFILE / 个人介绍</p></div>
+        <div className="profile-layout">
+          <div className="profile-copy">
+            <h2>影像制作全流程</h2>
+            <p>2014 年进入影像制作行业，2017 年以来持续从事传媒工作。经历过导播、后期导演、导演与合伙人等岗位，工作内容从执行逐步延伸到商务沟通、项目管理与团队协作。</p>
+            <p>参与范围包括前期沟通、方案与分镜，地面及航拍摄制，现场调度，剪辑、调色与版本交付。自 2023 年起，将图像与视频生成、ComfyUI、LoRA 等工具纳入日常制作。</p>
+            <p>项目类型涉及企业宣传、品牌广告、3C 电商、短剧、微电影与 AIGC 内容。</p>
+          </div>
+          <div className="process-visual" aria-label="从需求到交付的制作流程">
+            <span className="process-ring" />
+            <p className="process-center">FULL<br />PROCESS</p>
+            <span className="process-node node-1">BRIEF / 沟通</span>
+            <span className="process-node node-2">DIRECT / 导演</span>
+            <span className="process-node node-3">CAMERA / 摄影</span>
+            <span className="process-node node-4">POST / 后期</span>
+            <span className="process-node node-5">DELIVERY / 交付</span>
           </div>
         </div>
-        <div className="stats" aria-label="职业数据">
-          <div><strong>10+</strong><span>YEARS IN MOVING IMAGE</span></div>
-          <div><strong>20+</strong><span>CORE TEAM LED</span></div>
-          <div><strong>24</strong><span>WORKS IN THIS SELECTION</span></div>
-          <div><strong>01</strong><span>FULL-PIPELINE VISION</span></div>
+        <div className="stats" aria-label="职业概况">
+          <div><strong>10+</strong><span>年影像工作经历</span></div>
+          <div><strong>20+</strong><span>人核心团队管理</span></div>
+          <div><strong>6+</strong><span>类项目制作经验</span></div>
+          <div><strong>全程</strong><span>从需求沟通到成片交付</span></div>
         </div>
       </section>
 
-      <section className="selected section-shell" id="selected-works">
-        <div className="section-index light-index">
-          <span>02</span>
-          <p>SELECTED WORKS</p>
-        </div>
-        <div className="section-heading light-heading">
-          <h2>少而准确，<br />让作品先说话。</h2>
-          <p>六个项目，覆盖叙事、商业、实验与实拍经验。点击画面查看项目片段或说明。</p>
-        </div>
-        <div className="featured-grid">
-          {featuredWorks.map((work, index) => (
-            <button
-              className={`feature-card feature-${index + 1}`}
-              key={work.slug}
-              onClick={() => setActiveWork(work)}
-              aria-label={`查看项目：${work.title}`}
-            >
-              <img src={work.poster} alt="" loading={index > 1 ? "lazy" : "eager"} />
-              <span className="feature-shade" />
-              <span className="feature-number">0{index + 1}</span>
-              <span className="feature-meta">
-                <small>{work.discipline}</small>
-                <strong>{work.title}</strong>
-                <i>{work.english}</i>
-              </span>
-              <span className="feature-open">{work.video ? "PLAY" : "VIEW"} ↗</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="range section-shell" id="range">
-        <div className="section-index">
-          <span>03</span>
-          <p>RANGE</p>
-        </div>
-        <div className="section-heading">
-          <h2>不是堆满作品，<br />而是证明跨度。</h2>
-          <p>从 AI 剧集、实验影像到实拍商业片与产品视频，完整索引保持轻量、快速、可筛选。</p>
+      <section className="works section-shell" id="works">
+        <div className="section-index light-index"><span>02</span><p>WORKS / 作品</p></div>
+        <div className="works-heading">
+          <h2>作品分类</h2>
+          <p>{currentCategory.description}</p>
         </div>
         <div className="filters" role="group" aria-label="作品分类筛选">
           {categories.map((category) => (
             <button
-              key={category}
-              className={activeCategory === category ? "active" : ""}
-              onClick={() => setActiveCategory(category)}
+              key={category.id}
+              className={activeCategory === category.id ? "active" : ""}
+              onClick={() => setActiveCategory(category.id)}
+              aria-pressed={activeCategory === category.id}
             >
-              {category}
+              {category.label}
             </button>
           ))}
         </div>
-        <div className="work-list" aria-live="polite">
+        <div className="work-grid" aria-live="polite">
           {visibleWorks.map((work, index) => (
-            <button className="work-row" key={work.slug} onClick={() => setActiveWork(work)}>
-              <span className="row-number">{String(index + 1).padStart(2, "0")}</span>
-              <span className="row-thumb"><img src={work.poster} alt="" loading="lazy" /></span>
-              <span className="row-title"><strong>{work.title}</strong><small>{work.english}</small></span>
-              <span className="row-category">{work.discipline}</span>
-              <span className="row-format">{work.format}</span>
-              <span className="row-arrow" aria-hidden="true">↗</span>
+            <button
+              className="work-card"
+              data-slug={work.slug}
+              key={work.slug}
+              onClick={() => setActiveWork(work)}
+              aria-label={`查看项目：${work.title}`}
+            >
+              <span className="work-image">
+                <img src={work.poster} alt="" loading={index > 5 ? "lazy" : "eager"} />
+                <span className="work-open">{work.video ? "播放" : "查看"} ↗</span>
+              </span>
+              <span className="work-meta">
+                <small>{work.discipline}</small>
+                <strong>{work.title}</strong>
+                <i>{work.english} · {work.format}</i>
+              </span>
             </button>
           ))}
         </div>
       </section>
 
-      <section className="capabilities section-shell">
-        <div className="section-index">
-          <span>04</span>
-          <p>CAPABILITIES</p>
+      <section className="capabilities section-shell" id="capabilities">
+        <div className="section-index"><span>03</span><p>SCOPE / 工作范围</p></div>
+        <div className="scope-heading">
+          <h2>参与项目的各个环节</h2>
+          <p>根据项目规模承担不同角色，工作通常从需求沟通开始，到成片交付结束。</p>
         </div>
-        <div className="capability-grid">
-          <article>
-            <span>01 / DIRECTING</span>
-            <h3>从概念到现场</h3>
-            <p>创意策划、视觉提案、分镜预演、拍摄执导、客户沟通与执行管理。</p>
-          </article>
-          <article>
-            <span>02 / AIGC SYSTEMS</span>
-            <h3>从工具到流程</h3>
-            <p>Stable Diffusion、ComfyUI、LoRA、AI 图像 / 视频 / 音频与 LLM 工作流搭建。</p>
-          </article>
-          <article>
-            <span>03 / POST & DELIVERY</span>
-            <h3>从素材到成片</h3>
-            <p>剪辑、一级二级调色、动态包装、交付把控、流程标准化与团队培训。</p>
-          </article>
+        <div className="scope-grid">
+          <article><span>01</span><h3>商务与项目</h3><p>客户沟通、需求梳理、方案与报价、进度协调、版本确认与交付。</p></article>
+          <article><span>02</span><h3>导演与现场</h3><p>创意策划、脚本与分镜、现场调度、拍摄执行及跨工种协作。</p></article>
+          <article><span>03</span><h3>摄影</h3><p>地面拍摄、无人机航拍、基础灯光与器材配置。</p></article>
+          <article><span>04</span><h3>后期制作</h3><p>剪辑、一级与二级调色、基础包装、声音整理及多版本输出。</p></article>
+          <article><span>05</span><h3>AIGC 制作</h3><p>图像与视频生成、视觉预演、ComfyUI / LoRA 工作流及成片应用。</p></article>
+          <article><span>06</span><h3>团队管理</h3><p>核心团队搭建、人员安排、流程制定、培训与项目复盘。</p></article>
         </div>
       </section>
 
       <section className="experience section-shell" id="experience">
-        <div className="section-index light-index">
-          <span>05</span>
-          <p>EXPERIENCE</p>
-        </div>
+        <div className="section-index light-index"><span>04</span><p>EXPERIENCE / 工作经历</p></div>
         <div className="experience-intro">
-          <h2>传统影视是底座，<br />生成式技术是新的镜头。</h2>
-          <p>十年的经历不是一条笔直的线，而是从现场、后期、导演到技术研发不断向前的轨迹。</p>
+          <h2>工作经历</h2>
+          <p>2014 年入行，2017 年起持续从事传媒制作；2023 年开始系统应用生成式影像工具。</p>
         </div>
         <div className="timeline">
-          <article><time>2014</time><div><h3>进入影视制作行业</h3><p>从基础制作环节开始积累现场与后期经验。</p></div></article>
-          <article><time>2017—2018</time><div><h3>持续从事传媒制作</h3><p>回到传媒领域并建立稳定的职业方向。</p></div></article>
-          <article><time>2018</time><div><h3>搜狐视频 · 导播</h3><p>大型线上直播、多机位实时剪辑与非直播影像支持。</p></div></article>
-          <article><time>2018—2020</time><div><h3>深圳市本摄传媒 · 后期导演</h3><p>负责剪辑、包装、调色与前期方案协同。</p></div></article>
-          <article><time>2020—NOW</time><div><h3>深圳市杉米影视 · 导演 / 合伙人</h3><p>主导创意视频项目、核心团队建设与客户合作。</p></div></article>
-          <article><time>2023—NOW</time><div><h3>AIGC 研发与商业实践</h3><p>从视觉预演走向 AI 剧集、TVC 与标准化生产流程。</p></div></article>
+          <article><time>2020—至今</time><div><h3>深圳市杉米影视传媒有限公司</h3><p>导演 / 合伙人。负责创意视频项目、商务协作、制作执行与核心团队管理。</p></div></article>
+          <article><time>2018.12—2020.01</time><div><h3>深圳市本摄传媒</h3><p>后期导演。负责剪辑、包装、调色及前期方案协同。</p></div></article>
+          <article><time>2018.04—2018.12</time><div><h3>搜狐视频 · 北京</h3><p>导播。参与线上直播、多机位实时剪辑与非直播影像支持。</p></div></article>
+          <article><time>2017—2018</time><div><h3>传媒制作</h3><p>持续从事现场与后期相关工作，确立长期职业方向。</p></div></article>
+          <article><time>2014</time><div><h3>进入影像制作行业</h3><p>从基础制作环节开始积累现场与后期经验。</p></div></article>
         </div>
         <div className="recognition">
-          <span>RECOGNITION</span>
-          <p>2019 米兰国际电影节 · 最佳剪辑提名</p>
+          <span>QUALIFICATION / RECOGNITION</span>
           <p>ACAA 认证高级影视编辑师</p>
+          <p>2019 米兰国际电影节 · 最佳剪辑提名</p>
         </div>
       </section>
 
       <footer className="contact" id="contact">
-        <div className="contact-topline"><span>06 / CONTACT</span><span>SHENZHEN · CHINA</span></div>
-        <p className="contact-kicker">OPEN TO FILM, COMMERCIAL & AIGC COLLABORATION</p>
-        <h2>一起做些<br /><em>值得被看见</em>的影像。</h2>
+        <div className="contact-topline"><span>05 / CONTACT</span><span>SHENZHEN · CHINA</span></div>
+        <div className="contact-copy">
+          <h2>联系</h2>
+          <p>项目合作、职位沟通或需要进一步了解作品，可通过邮件联系。</p>
+        </div>
         <div className="contact-actions">
           <a href="mailto:705856491@qq.com">705856491@qq.com <span>↗</span></a>
           <a href="/files/resume-2026.pdf" target="_blank" rel="noreferrer">查看 2026 简历 <span>↗</span></a>
@@ -392,7 +329,7 @@ export default function Home() {
         <div className="footer-bottom">
           <span>WU SHANGYI / AIGC DIRECTOR</span>
           <span>© 2026</span>
-          <a href="#top">BACK TO TOP ↑</a>
+          <a href="#top">返回顶部 ↑</a>
         </div>
       </footer>
 
@@ -400,7 +337,7 @@ export default function Home() {
         <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
           <button className="modal-backdrop" onClick={() => setActiveWork(null)} aria-label="关闭项目" />
           <div className="modal-panel">
-            <button className="modal-close" onClick={() => setActiveWork(null)} aria-label="关闭">CLOSE ×</button>
+            <button className="modal-close" onClick={() => setActiveWork(null)} aria-label="关闭">关闭 ×</button>
             <div className="modal-media">
               {activeWork.video ? (
                 <video controls autoPlay playsInline poster={activeWork.poster} preload="metadata">
@@ -415,7 +352,7 @@ export default function Home() {
               <h2 id="modal-title">{activeWork.title}</h2>
               <p className="modal-english">{activeWork.english}</p>
               <p>{activeWork.note}</p>
-              {!activeWork.video && <small>DEMO 阶段先展示项目视觉，完整版将在正式站点接入。</small>}
+              {!activeWork.video && <small>当前展示项目画面，完整片段将在正式版补充。</small>}
             </div>
           </div>
         </div>

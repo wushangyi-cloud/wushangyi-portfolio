@@ -46,10 +46,13 @@ test("keeps portfolio content and dependencies production-ready", async () => {
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
 
-  assert.match(page, /const featuredWorks/);
+  assert.match(page, /AIGC 叙事与剧集/);
+  assert.match(page, /商务与项目/);
+  assert.match(page, /无人机航拍/);
   assert.match(page, /role="dialog"/);
   assert.match(page, /aria-live="polite"/);
-  assert.match(page, /2020—NOW/);
+  assert.match(page, /2020—至今/);
+  assert.doesNotMatch(page, /profile\.jpg|值得被看见|让作品先说话/);
   assert.match(layout, /lang="zh-CN"/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
