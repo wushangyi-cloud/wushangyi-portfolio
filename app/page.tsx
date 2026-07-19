@@ -10,7 +10,7 @@ function SiteHeader() {
       </Link>
       <nav aria-label="主导航">
         <Link href="/#selected">精选</Link>
-        <Link href="/works">全部作品</Link>
+        <Link href="/#works">作品夹</Link>
         <Link href="/#about">关于</Link>
         <Link href="/#contact">联系</Link>
       </nav>
@@ -25,8 +25,8 @@ export default function Home() {
       <SiteHeader />
 
       <section className="hero" id="top" aria-labelledby="hero-title">
-        <video className="hero-media" autoPlay muted loop playsInline preload="metadata" poster="/images/works/aigc-reel.jpg">
-          <source src="/media/works/aigc-reel.mp4" type="video/mp4" />
+        <video className="hero-media" autoPlay muted loop playsInline preload="metadata" poster="/images/works/aigc-experimental-ad.jpg">
+          <source src="/media/works/aigc-experimental-ad.mp4" type="video/mp4" />
         </video>
         <div className="hero-wash" />
         <div className="hero-aperture" aria-hidden="true"><span /></div>
@@ -55,14 +55,22 @@ export default function Home() {
           <p>AIGC 叙事 / 生成式商业影像 / 实拍剧情 / 企业与产品</p>
         </div>
         <WorkShowcase variant="featured" />
-        <div className="archive-entry">
-          <p>完整片单收录 24 部作品，并按制作方式与内容类型分类</p>
-          <Link href="/works">进入全部作品 <span>↗</span></Link>
+      </section>
+
+      <section className="work-cabinet section-shell" id="works" aria-labelledby="cabinet-title">
+        <div className="section-marker"><span>02</span><p>WORK CABINET / 作品夹</p></div>
+        <div className="cabinet-heading">
+          <div>
+            <p>24 PROJECTS / 5 CATEGORIES</p>
+            <h2 id="cabinet-title">部分作品展示</h2>
+          </div>
+          <p>按制作方式与内容类型整理<br />点击画面即可播放</p>
         </div>
+        <WorkShowcase variant="archive" />
       </section>
 
       <section className="manifesto section-shell" aria-labelledby="manifesto-title">
-        <div className="section-marker"><span>02</span><p>NOTE / 创作札记</p></div>
+        <div className="section-marker"><span>03</span><p>NOTE / 创作札记</p></div>
         <div className="manifesto-orbit" aria-hidden="true"><span /></div>
         <div className="manifesto-copy">
           <p className="manifesto-kicker">留白并不是抽走线索</p>
@@ -75,7 +83,7 @@ export default function Home() {
       </section>
 
       <section className="about section-shell" id="about">
-        <div className="section-marker"><span>03</span><p>ABOUT / 关于</p></div>
+        <div className="section-marker"><span>04</span><p>ABOUT / 关于</p></div>
         <div className="about-layout">
           <div className="about-title">
             <p>FULL-PROCESS FILMMAKING</p>
@@ -117,11 +125,17 @@ export default function Home() {
       </section>
 
       <footer className="contact" id="contact">
-        <div className="contact-topline"><span>04 / CONTACT</span><span>SHENZHEN · CHINA</span></div>
+        <div className="contact-topline"><span>05 / CONTACT</span><span>SHENZHEN · CHINA</span></div>
         <div className="contact-main">
-          <p>项目合作 / 职位沟通</p>
-          <h2>保持联系</h2>
-          <a href="mailto:705856491@qq.com">705856491@qq.com <span>↗</span></a>
+          <div className="contact-title">
+            <p>项目合作 / 职位沟通</p>
+            <h2>保持联系</h2>
+          </div>
+          <div className="contact-detail">
+            <span className="contact-sigil" aria-hidden="true"><i /></span>
+            <p>PROJECT ENQUIRIES</p>
+            <a href="mailto:705856491@qq.com">705856491@qq.com <span>↗</span></a>
+          </div>
         </div>
         <div className="footer-bottom">
           <span>WU SHANGYI / DIRECTOR</span>

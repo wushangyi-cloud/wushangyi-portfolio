@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { categoryLabels, featuredWorks, works, type Work, type WorkCategory } from "./works-data";
 
 type Filter = "ALL" | WorkCategory;
@@ -19,6 +19,7 @@ const filterLabel = (filter: Filter) => filter === "ALL" ? "全部作品" : cate
 export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
   const [activeFilter, setActiveFilter] = useState<Filter>("ALL");
   const [activeWork, setActiveWork] = useState<Work | null>(null);
+  const archiveRef = useRef<HTMLDivElement>(null);
 
   const visibleWorks = useMemo(() => {
     if (variant === "featured") return featuredWorks;
@@ -35,6 +36,16 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
     if (activeIndex < 0) return;
     setActiveWork(visibleWorks[(activeIndex + 1) % visibleWorks.length]);
   };
+
+  const scrollArchive = (direction: -1 | 1) => {
+    const container = archiveRef.current;
+    if (!container) return;
+    container.scrollBy({ left: container.clientWidth * 0.78 * direction, behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    archiveRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+  }, [activeFilter]);
 
   useEffect(() => {
     if (!activeWork) return;
@@ -54,25 +65,34 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
   return (
     <>
       {variant === "archive" && (
-        <div className="archive-filters" role="group" aria-label="作品分类筛选">
-          {filters.map((filter) => {
-            const count = filter === "ALL" ? works.length : works.filter((work) => work.category === filter).length;
-            return (
-              <button
-                key={filter}
-                className={activeFilter === filter ? "active" : ""}
-                aria-pressed={activeFilter === filter}
-                onClick={() => setActiveFilter(filter)}
-              >
-                <span>{filterLabel(filter)}</span>
-                <small>{String(count).padStart(2, "0")}</small>
-              </button>
-            );
-          })}
+        <div className="cabinet-controls">
+          <div className="archive-filters" role="group" aria-label="作品分类筛选">
+            {filters.map((filter) => {
+              const count = filter === "ALL" ? works.length : works.filter((work) => work.category === filter).length;
+              return (
+                <button
+                  key={filter}
+                  className={activeFilter === filter ? "active" : ""}
+                  aria-pressed={activeFilter === filter}
+                  onClick={() => setActiveFilter(filter)}
+                >
+                  <span>{filterLabel(filter)}</span>
+                  <small>{String(count).padStart(2, "0")}</small>
+                </button>
+              );
+            })}
+          </div>
+          <div className="cabinet-nav">
+            <span>横向浏览 / SWIPE</span>
+            <div>
+              <button onClick={() => scrollArchive(-1)} aria-label="向前浏览作品">←</button>
+              <button onClick={() => scrollArchive(1)} aria-label="向后浏览作品">→</button>
+            </div>
+          </div>
         </div>
       )}
 
-      <div className={variant === "featured" ? "featured-grid" : "archive-grid"} aria-live="polite">
+      <div ref={variant === "archive" ? archiveRef : undefined} className={variant === "featured" ? "featured-grid" : "archive-grid"} aria-live="polite">
         {visibleWorks.map((work, index) => (
           <button
             className={`project-card ${work.portrait ? "portrait" : "landscape"} ${variant === "featured" ? `feature-${work.featured}` : ""}`}
