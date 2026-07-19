@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { categoryLabels, featuredWorks, works, type Work, type WorkCategory } from "./works-data";
 
 type Filter = "ALL" | WorkCategory;
@@ -15,11 +15,12 @@ const filters: Filter[] = [
 ];
 
 const filterLabel = (filter: Filter) => filter === "ALL" ? "全部作品" : categoryLabels[filter];
+const archivePageSize = 6;
 
 export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
   const [activeFilter, setActiveFilter] = useState<Filter>("ALL");
   const [activeWork, setActiveWork] = useState<Work | null>(null);
-  const archiveRef = useRef<HTMLDivElement>(null);
+  const [currentPage, setCurrentPage] = useState(0);
 
   const visibleWorks = useMemo(() => {
     if (variant === "featured") return featuredWorks;
@@ -28,6 +29,19 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
   }, [activeFilter, variant]);
 
   const activeIndex = activeWork ? visibleWorks.findIndex((work) => work.slug === activeWork.slug) : -1;
+  const pageCount = variant === "archive" ? Math.max(1, Math.ceil(visibleWorks.length / archivePageSize)) : 1;
+  const pageStart = currentPage * archivePageSize;
+  const pageEnd = Math.min(pageStart + archivePageSize, visibleWorks.length);
+
+  const chooseFilter = (filter: Filter) => {
+    setActiveFilter(filter);
+    setCurrentPage(0);
+  };
+
+  const choosePage = (page: number) => {
+    setCurrentPage(Math.min(Math.max(page, 0), pageCount - 1));
+  };
+
   const showPrevious = () => {
     if (activeIndex < 0) return;
     setActiveWork(visibleWorks[(activeIndex - 1 + visibleWorks.length) % visibleWorks.length]);
@@ -36,16 +50,6 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
     if (activeIndex < 0) return;
     setActiveWork(visibleWorks[(activeIndex + 1) % visibleWorks.length]);
   };
-
-  const scrollArchive = (direction: -1 | 1) => {
-    const container = archiveRef.current;
-    if (!container) return;
-    container.scrollBy({ left: container.clientWidth * 0.78 * direction, behavior: "smooth" });
-  };
-
-  useEffect(() => {
-    archiveRef.current?.scrollTo({ left: 0, behavior: "smooth" });
-  }, [activeFilter]);
 
   useEffect(() => {
     if (!activeWork) return;
@@ -81,7 +85,7 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
                   key={filter}
                   className={activeFilter === filter ? "active" : ""}
                   aria-pressed={activeFilter === filter}
-                  onClick={() => setActiveFilter(filter)}
+                  onClick={() => chooseFilter(filter)}
                 >
                   <span>{filterLabel(filter)}</span>
                   <small>{String(count).padStart(2, "0")}</small>
@@ -90,22 +94,37 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
             })}
           </div>
           <div className="cabinet-nav">
-            <span>横向浏览 / SWIPE</span>
-            <div>
-              <button type="button" onClick={() => scrollArchive(-1)} aria-label="向前浏览作品">←</button>
-              <button type="button" onClick={() => scrollArchive(1)} aria-label="向后浏览作品">→</button>
+            <span>点击翻页 · {String(pageStart + 1).padStart(2, "0")}—{String(pageEnd).padStart(2, "0")} / {String(visibleWorks.length).padStart(2, "0")}</span>
+            <div className="cabinet-page-controls">
+              <button type="button" onClick={() => choosePage(currentPage - 1)} disabled={currentPage === 0} aria-label="上一页作品">←</button>
+              <div className="cabinet-pages" aria-label="作品页码">
+                {Array.from({ length: pageCount }, (_, page) => (
+                  <button
+                    type="button"
+                    key={page}
+                    className={currentPage === page ? "active" : ""}
+                    aria-current={currentPage === page ? "page" : undefined}
+                    aria-label={`转到作品第 ${page + 1} 页`}
+                    onClick={() => choosePage(page)}
+                  >
+                    {String(page + 1).padStart(2, "0")}
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={() => choosePage(currentPage + 1)} disabled={currentPage === pageCount - 1} aria-label="下一页作品">→</button>
             </div>
           </div>
         </div>
       )}
 
-      <div ref={variant === "archive" ? archiveRef : undefined} className={variant === "featured" ? "featured-grid" : "archive-grid"} aria-live="polite">
+      <div className={variant === "featured" ? "featured-grid" : "archive-grid"} aria-live="polite" aria-label={variant === "archive" ? `作品第 ${currentPage + 1} 页，共 ${pageCount} 页` : undefined}>
         {visibleWorks.map((work, index) => (
           <button
             type="button"
             className={`project-card ${work.portrait ? "portrait" : "landscape"} ${variant === "featured" ? `feature-${work.featured}` : ""}`}
             key={work.slug}
             id={variant === "archive" ? work.slug : undefined}
+            hidden={variant === "archive" && (index < pageStart || index >= pageEnd)}
             onClick={() => setActiveWork(work)}
             aria-label={`播放作品 ${work.title}`}
           >

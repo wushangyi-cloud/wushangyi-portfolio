@@ -61,7 +61,9 @@ test("keeps media, interactions and responsive behavior production-ready", async
   assert.match(showcase, /role="dialog"/);
   assert.match(showcase, /aria-live="polite"/);
   assert.match(showcase, /ArrowLeft/);
-  assert.match(showcase, /scrollBy/);
+  assert.match(showcase, /currentPage/);
+  assert.match(showcase, /点击翻页/);
+  assert.doesNotMatch(showcase, /scrollBy|scrollTo/);
   assert.match(showcase, /decoding="async"/);
   assert.match(showcase, /variant === "featured" && index < 2/);
   assert.match(showcase, /\[activeWork, visibleWorks\]/);

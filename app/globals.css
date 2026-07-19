@@ -1705,24 +1705,46 @@ body::before {
   background: var(--night);
 }
 
-.archive-grid {
+.cabinet-nav button:disabled {
+  opacity: 0.28;
+  cursor: default;
+  color: inherit;
+  background: transparent;
+}
+
+.cabinet-page-controls,
+.cabinet-pages {
   display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cabinet-pages button {
+  width: auto;
+  min-width: 35px;
+  padding: 0 8px;
+  aspect-ratio: auto;
+  border-radius: 999px;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.cabinet-pages button.active {
+  color: var(--paper-light);
+  background: var(--night);
+}
+
+.archive-grid {
+  display: grid;
   gap: clamp(14px, 1.7vw, 26px);
-  overflow-x: auto;
-  padding: 0 0 28px;
-  grid-auto-flow: unset;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  scrollbar-color: rgba(24, 25, 22, 0.38) transparent;
-  scrollbar-width: thin;
+  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .archive-grid .project-card,
 .archive-grid .project-card.landscape,
 .archive-grid .project-card.portrait {
-  flex: 0 0 clamp(270px, 29vw, 420px);
   grid-column: auto;
-  scroll-snap-align: start;
 }
 
 .archive-grid .landscape .project-image,
@@ -1866,22 +1888,34 @@ body::before {
   }
 
   .archive-filters {
-    display: flex;
+    display: grid;
     margin: 0;
-    overflow-x: auto;
-    grid-template-columns: none;
+    overflow: visible;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .archive-filters button {
-    min-width: 138px;
     min-height: 54px;
-    flex: 0 0 auto;
   }
 
-  .archive-grid .project-card,
-  .archive-grid .project-card.landscape,
-  .archive-grid .project-card.portrait {
-    flex-basis: 82vw;
+  .cabinet-nav {
+    align-items: flex-start;
+    gap: 18px;
+    flex-direction: column;
+  }
+
+  .cabinet-page-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .cabinet-pages {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .archive-grid {
+    grid-template-columns: 1fr;
   }
 
   .archive-grid .project-card.portrait .project-caption {
@@ -1922,5 +1956,11 @@ body::before {
   .contact-main a {
     margin-top: 0;
     font-size: 12px;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1100px) {
+  .archive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
