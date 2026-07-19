@@ -29,7 +29,6 @@ export default function Home() {
           <source src="/media/works/aigc-experimental-ad.mp4" type="video/mp4" />
         </video>
         <div className="hero-wash" />
-        <div className="hero-aperture" aria-hidden="true"><span /></div>
         <div className="hero-topline">
           <span>DIRECTOR · FILMMAKER · AIGC</span>
           <span>2014—NOW</span>
@@ -40,8 +39,12 @@ export default function Home() {
           <p className="hero-name-en">WU SHANGYI</p>
           <div className="hero-facts">
             <span>导演 / 摄影 / 剪辑 / 调色 / AIGC</span>
-            <span>深圳</span>
+            <span>深圳 / 项目合作与职位沟通</span>
           </div>
+        </div>
+        <div className="hero-film-label" aria-hidden="true">
+          <span>BACKGROUND FILM</span>
+          <strong>AIGC 实验广告 · 00:34</strong>
         </div>
         <a className="hero-scroll" href="#selected" aria-label="向下查看精选作品">
           <span>SELECTED WORKS</span><i>↓</i>

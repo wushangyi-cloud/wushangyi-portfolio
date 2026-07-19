@@ -51,8 +51,14 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
     if (!activeWork) return;
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setActiveWork(null);
-      if (event.key === "ArrowLeft") showPrevious();
-      if (event.key === "ArrowRight") showNext();
+      const currentIndex = visibleWorks.findIndex((work) => work.slug === activeWork.slug);
+      if (currentIndex < 0) return;
+      if (event.key === "ArrowLeft") {
+        setActiveWork(visibleWorks[(currentIndex - 1 + visibleWorks.length) % visibleWorks.length]);
+      }
+      if (event.key === "ArrowRight") {
+        setActiveWork(visibleWorks[(currentIndex + 1) % visibleWorks.length]);
+      }
     };
     document.body.classList.add("modal-open");
     window.addEventListener("keydown", handleKey);
@@ -60,7 +66,7 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
       document.body.classList.remove("modal-open");
       window.removeEventListener("keydown", handleKey);
     };
-  });
+  }, [activeWork, visibleWorks]);
 
   return (
     <>
@@ -71,6 +77,7 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
               const count = filter === "ALL" ? works.length : works.filter((work) => work.category === filter).length;
               return (
                 <button
+                  type="button"
                   key={filter}
                   className={activeFilter === filter ? "active" : ""}
                   aria-pressed={activeFilter === filter}
@@ -85,8 +92,8 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
           <div className="cabinet-nav">
             <span>横向浏览 / SWIPE</span>
             <div>
-              <button onClick={() => scrollArchive(-1)} aria-label="向前浏览作品">←</button>
-              <button onClick={() => scrollArchive(1)} aria-label="向后浏览作品">→</button>
+              <button type="button" onClick={() => scrollArchive(-1)} aria-label="向前浏览作品">←</button>
+              <button type="button" onClick={() => scrollArchive(1)} aria-label="向后浏览作品">→</button>
             </div>
           </div>
         </div>
@@ -95,6 +102,7 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
       <div ref={variant === "archive" ? archiveRef : undefined} className={variant === "featured" ? "featured-grid" : "archive-grid"} aria-live="polite">
         {visibleWorks.map((work, index) => (
           <button
+            type="button"
             className={`project-card ${work.portrait ? "portrait" : "landscape"} ${variant === "featured" ? `feature-${work.featured}` : ""}`}
             key={work.slug}
             id={variant === "archive" ? work.slug : undefined}
@@ -102,7 +110,9 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
             aria-label={`播放作品 ${work.title}`}
           >
             <span className="project-image">
-              <img src={work.poster} alt="" loading={index > 5 ? "lazy" : "eager"} />
+              {/* Posters are pre-compressed static frames; direct URLs avoid runtime image transforms. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={work.poster} alt="" loading={variant === "featured" && index < 2 ? "eager" : "lazy"} decoding="async" />
               <span className="project-shade" />
               <span className="project-play" aria-hidden="true">PLAY</span>
               <span className="project-number">{String(index + 1).padStart(2, "0")}</span>
@@ -120,11 +130,11 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
 
       {activeWork && (
         <div className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
-          <button className="project-modal-backdrop" onClick={() => setActiveWork(null)} aria-label="关闭项目" />
+          <button type="button" className="project-modal-backdrop" onClick={() => setActiveWork(null)} aria-label="关闭项目" />
           <div className="project-modal-panel">
             <div className="project-modal-bar">
               <span>{String(activeIndex + 1).padStart(2, "0")} / {String(visibleWorks.length).padStart(2, "0")}</span>
-              <button onClick={() => setActiveWork(null)} aria-label="关闭">关闭 ×</button>
+              <button type="button" onClick={() => setActiveWork(null)} aria-label="关闭">关闭 ×</button>
             </div>
             <div className={`project-modal-media ${activeWork.portrait ? "portrait" : ""}`}>
               <video key={activeWork.slug} controls autoPlay playsInline poster={activeWork.poster} preload="metadata">
@@ -140,8 +150,8 @@ export function WorkShowcase({ variant }: { variant: "featured" | "archive" }) {
               <p>{activeWork.note}</p>
             </div>
             <div className="project-modal-nav">
-              <button onClick={showPrevious}>← 上一部</button>
-              <button onClick={showNext}>下一部 →</button>
+              <button type="button" onClick={showPrevious}>← 上一部</button>
+              <button type="button" onClick={showNext}>下一部 →</button>
             </div>
           </div>
         </div>

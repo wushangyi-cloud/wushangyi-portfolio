@@ -29,6 +29,8 @@ test("server-renders the portfolio-led homepage", async () => {
   assert.match(html, /部分作品展示/);
   assert.match(html, /24 PROJECTS/);
   assert.match(html, /AIGC 实验广告/);
+  assert.match(html, /BACKGROUND FILM/);
+  assert.match(html, /项目合作与职位沟通/);
   assert.match(html, /QM710 \+ QK300 套装/);
   assert.match(html, /把答案留在画面里/);
   assert.doesNotMatch(html, /href="\/works"/);
@@ -55,10 +57,14 @@ test("keeps media, interactions and responsive behavior production-ready", async
   assert.match(page, /导演 \/ 合伙人<\/p>/);
   assert.match(page, /aigc-experimental-ad\.mp4/);
   assert.match(page, /id="works"/);
+  assert.doesNotMatch(page, /hero-aperture/);
   assert.match(showcase, /role="dialog"/);
   assert.match(showcase, /aria-live="polite"/);
   assert.match(showcase, /ArrowLeft/);
   assert.match(showcase, /scrollBy/);
+  assert.match(showcase, /decoding="async"/);
+  assert.match(showcase, /variant === "featured" && index < 2/);
+  assert.match(showcase, /\[activeWork, visibleWorks\]/);
   assert.doesNotMatch(page, /files\/resume|resume-2026/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
